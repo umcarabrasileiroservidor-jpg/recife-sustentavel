@@ -207,7 +207,7 @@ INSERT INTO recompensas (titulo, descricao, custo_pontos, parceiro) VALUES
 ('Desconto iFood', 'R$ 20 off em pedidos acima de R$ 40', 200, 'iFood');
 
 -- Torna você Admin (opcional)
-UPDATE usuarios SET is_admin = true WHERE email = 'kerllonv4@gmail.com';
+UPDATE usuarios SET is_admin = true WHERE email = 'seu-email@exemplo.com';
 
 -- ================================================================================
 -- Exemplos úteis de queries (para desenvolvedores/testes)

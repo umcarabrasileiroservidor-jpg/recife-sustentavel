@@ -3,9 +3,10 @@
  * Execute: node test-db-connection.js
  */
 
+require('dotenv').config({ path: '.env.local' });
 const { Pool } = require('pg');
 
-const connectionString = '***REMOVIDO***';
+const connectionString = process.env.DATABASE_URL; // defina no .env.local (veja .env.example)
 
 const pool = new Pool({
   connectionString,

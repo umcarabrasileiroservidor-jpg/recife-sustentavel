@@ -8,13 +8,25 @@
  */
 
 import pool from './db';
+import { autenticar } from './auth';
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
+
+  // ========== SEÇÃO: Autorização ==========
+  // Todas as rotas administrativas exigem token válido de um usuário com is_admin = true.
+  const payload = autenticar(req);
+  if (!payload) return res.status(401).json({ error: 'Não autenticado' });
+  try {
+    const { rows } = await pool.query('SELECT is_admin FROM usuarios WHERE id = $1', [payload.userId]);
+    if (!rows[0]?.is_admin) return res.status(403).json({ error: 'Acesso restrito a administradores' });
+  } catch (e) {
+    return res.status(500).json({ error: 'Erro ao verificar permissões' });
+  }
 
   const { type, id, periodo } = req.query;
   const body = req.body;

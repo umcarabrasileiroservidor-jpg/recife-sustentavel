@@ -1,4 +1,8 @@
 node_modules
 
 .vercel
-.env*.local
+
+# Variáveis de ambiente (nunca versionar)
+.env
+.env.*
+!.env.example

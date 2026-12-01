@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 
 // --- CONFIGURAÇÃO ---
 // COLE SUA CHAVE AQUI DENTRO
-const API_KEY = "SUA_CHAVE_GOOGLE_AQUI"; 
+const API_KEY = import.meta.env.VITE_GOOGLE_API_KEY || ""; // defina no .env.local (nunca coloque a chave no código)
 
 // ⚠️ DICA DE OURO: Mude para true se a API do Google der erro na apresentação!
 // Assim o sistema finge que analisou e aprova (para você não travar).

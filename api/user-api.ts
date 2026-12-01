@@ -1,7 +1,17 @@
+/**
+ * ========================================
+ * ROTA: user-api (endpoints públicos e privados)
+ * ========================================
+ * Descrição: Fornece endpoints públicos (lixeiras, recompensas) e privados
+ * (transações, histórico, penalidades) que exigem autenticação via token.
+ */
+
 import pool from './db';
 import { autenticar } from './auth';
 
 export default async function handler(req: any, res: any) {
+  // ========== SEÇÃO: CORS ==========
+  // Permite chamadas GET e OPTIONS com header Authorization quando necessário.
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
@@ -11,7 +21,8 @@ export default async function handler(req: any, res: any) {
   const { type } = req.query;
 
   try {
-    // 1. LIXEIRAS (Público)
+    // ========== SEÇÃO: LIXEIRAS (PÚBLICO) ==========
+    // Retorna pontos_coleta ativos com coordenadas para uso em mapas no cliente.
     if (type === 'lixeiras') {
       const { rows } = await pool.query("SELECT * FROM pontos_coleta WHERE status = 'ativa'");
       const bins = rows.map((b: any) => ({
@@ -21,7 +32,8 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json(bins);
     }
 
-    // 2. RECOMPENSAS (Público)
+    // ========== SEÇÃO: RECOMPENSAS (PÚBLICO) ==========
+    // Lista recompensas ativas disponíveis para resgate no app.
     if (type === 'recompensas') {
       const { rows } = await pool.query("SELECT * FROM recompensas WHERE ativo = true");
       const rewards = rows.map((r: any) => ({
@@ -31,17 +43,20 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json(rewards);
     }
 
-    // --- DAQUI PARA BAIXO PRECISA DE LOGIN ---
+    // ========== SEÇÃO: AUTENTICAÇÃO (PARA ENDPOINTS PRIVADOS) ==========
+    // Os endpoints a seguir exigem um token válido; retorna 401 caso ausente/inválido.
     const usuario = autenticar(req);
     if (!usuario) return res.status(401).json({ error: 'Não autorizado' });
 
-    // 3. TRANSAÇÕES
+    // ========== SEÇÃO: TRANSAÇÕES ==========
+    // Retorna histórico de transações do usuário ordenado por data.
     if (type === 'transacoes') {
       const { rows } = await pool.query("SELECT * FROM transacoes WHERE usuario_id = $1 ORDER BY criado_em DESC", [usuario.userId]);
       return res.status(200).json(rows);
     }
 
-    // 4. HISTÓRICO
+    // ========== SEÇÃO: HISTÓRICO ==========
+    // Retorna descartes do usuário com nome da lixeira via LEFT JOIN.
     if (type === 'historico') {
       const { rows } = await pool.query(`
         SELECT d.*, p.nome_local FROM descartes d
@@ -51,7 +66,8 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json(rows);
     }
 
-    // 5. PENALIDADES
+    // ========== SEÇÃO: PENALIDADES ==========
+    // Retorna penalidades aplicadas ao usuário (se houver).
     if (type === 'penalidades') {
       const { rows } = await pool.query("SELECT * FROM penalidades WHERE usuario_id = $1 ORDER BY data_aplicacao DESC", [usuario.userId]);
       return res.status(200).json(rows);
@@ -60,6 +76,8 @@ export default async function handler(req: any, res: any) {
     return res.status(404).json({ error: 'Tipo inválido' });
 
   } catch (error: any) {
+    // ========== SEÇÃO: ERRO ==========
+    // Erro genérico, retorna 500 com mensagem do DB/execução.
     return res.status(500).json({ error: error.message });
   }
 }

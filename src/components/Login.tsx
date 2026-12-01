@@ -10,10 +10,29 @@ import { toast } from 'sonner';
 import { UserData } from '../App';
 import { formatCPF, formatPhone } from '../utils/formatters';
 
+/*
+• Tela de Login - Descrição: Nesta tela o usuário pode entrar na sua conta ou
+  criar uma nova. A interface oferece abas separadas para 'Entrar' e 'Criar Conta',
+  coleta email/senha e dados pessoais no registro. (Máximo 5 linhas)
+• Função de cadastro - Esta função envia os dados do formulário de registro
+  (`handleRegister`) para `/api/auth/register`, trata respostas e exibe toasts
+  (sucesso/erro), alternando a aba para login após sucesso. (Máximo 5 linhas)
+• Função de submit - Esta Função (`handleLogin`) recebe email/senha e usando o
+  método POST envia para `/api/auth/login`, processa o token/usuário e persiste
+  a sessão no `localStorage`, então chama `onLogin`. (Máximo 5 linhas)
+*/
+
 interface LoginProps {
   onLogin: (userData: UserData, isAdmin?: boolean) => void;
 }
 
+/**
+ * COMPONENTE: Login
+ * Exibe a tela de autenticação com abas para 'Entrar' e 'Criar Conta'.
+ * `handleLogin` envia credenciais para o endpoint de autenticação e persiste
+ * a sessão em `localStorage`. `handleRegister` cria uma nova conta e, em caso
+ * de sucesso, alterna para a aba de login.
+ */
 export function Login({ onLogin }: LoginProps) {
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("login");
@@ -66,6 +85,13 @@ export function Login({ onLogin }: LoginProps) {
     }
   };
 
+  /**
+   * FUNÇÃO: handleLogin
+   * Envia email e senha para `/api/auth/login`. Em caso de sucesso, armazena a
+   * sessão no `localStorage`, constrói o objeto `UserData` e chama `onLogin`.
+   * Em caso de erro, exibe toast apropriado.
+   */
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -90,6 +116,12 @@ export function Login({ onLogin }: LoginProps) {
       setLoading(false);
     }
   };
+
+  /**
+   * FUNÇÃO: handleRegister
+   * Envia os dados do formulário de registro para `/api/auth/register`. Em caso
+   * de sucesso, mostra toast e muda para a aba de login; em erro, mostra toast.
+   */
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-[#f0fdf4] relative overflow-hidden">

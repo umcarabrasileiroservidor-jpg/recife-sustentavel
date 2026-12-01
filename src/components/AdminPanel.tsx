@@ -21,6 +21,20 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
+
+/*
+• Tela AdminPanel - Descrição: Esta tela é o painel administrativo central da aplicação.
+  Apresenta navegação lateral para Dashboard, Auditoria, Lixeiras, Usuários, Recompensas,
+  Penalidades e Relatórios, permitindo ao admin visualizar e gerenciar dados do sistema.
+  (Máximo 5 linhas)
+• Função de cadastro - Esta função representa as ações de criação/edição realizadas
+  pelo painel (ex.: criar recompensa, adicionar lixeira ou editar usuário). Ela prepara
+  os dados e exibe o modal/form para submissão ao backend. (Máximo 5 linhas)
+• Função de submit - Esta Função recebe os dados do formulário do AdminPanel e, usando
+  métodos HTTP (POST/PUT), envia para os endpoints administrativos (`/api/admin-api`),
+  tratando resposta e mostrando feedback ao usuário. (Máximo 5 linhas)
+*/
+
 interface AdminPanelProps {
   onLogout: () => void;
 }
@@ -28,6 +42,13 @@ interface AdminPanelProps {
 // Adicionado 'auditoria' ao tipo
 type Screen = 'dashboard' | 'bins' | 'users' | 'rewards' | 'penalties' | 'reports' | 'auditoria';
 
+/**
+ * COMPONENTE: AdminPanel
+ * Painel administrativo principal que fornece navegação lateral entre telas
+ * de gerenciamento (Dashboard, Auditoria, Lixeiras, Usuários, Recompensas,
+ * Penalidades e Relatórios). Mantém o estado `currentScreen` e controla a
+ * visibilidade da sidebar. Renderiza o conteúdo da tela ativa.
+ */
 export function AdminPanel({ onLogout }: AdminPanelProps) {
   const [currentScreen, setCurrentScreen] = useState<Screen>('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);

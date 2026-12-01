@@ -1,8 +1,17 @@
+/**
+ * ========================================
+ * ROTA: /api/me
+ * ========================================
+ * Descrição: Retorna o perfil do usuário autenticado incluindo contagem de descartes.
+ * Extrai token do header, valida e executa uma query que traz campos principais do usuário.
+ */
+
 import pool from './db';
 import { verificarToken, extrairTokenDoHeader } from './auth';
 
 export default async function handler(req: any, res: any) {
-  // Headers de segurança e CORS
+  // ========== SEÇÃO: CORS e MÉTODOS ==========
+  // Cabeçalhos de segurança e permite apenas GET/OPTIONS para este recurso.
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
@@ -12,6 +21,7 @@ export default async function handler(req: any, res: any) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
+    // ========== SEÇÃO: EXTRAÇÃO E VALIDAÇÃO DO TOKEN ==========
     const authHeader = req.headers?.authorization || '';
     const token = extrairTokenDoHeader(authHeader);
     
@@ -20,7 +30,8 @@ export default async function handler(req: any, res: any) {
     const payload = verificarToken(token);
     if (!payload) return res.status(401).json({ error: 'Token inválido' });
 
-    // QUERY INTELIGENTE: Busca o usuário E conta os descartes ao mesmo tempo
+    // ========== SEÇÃO: QUERY DO PERFIL ==========
+    // Busca dados principais do usuário e conta descartes via subquery (mais eficiente).
     const result = await pool.query(`
       SELECT 
         u.id, 
@@ -43,6 +54,8 @@ export default async function handler(req: any, res: any) {
     return res.status(200).json({ user });
 
   } catch (err) {
+    // ========== SEÇÃO: ERRO ==========
+    // Loga e retorna 500 para problemas internos ao buscar perfil.
     console.error('Erro em /api/me:', err);
     return res.status(500).json({ error: 'Erro interno ao obter perfil' });
   }

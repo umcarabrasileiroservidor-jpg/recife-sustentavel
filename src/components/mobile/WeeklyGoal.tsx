@@ -1,12 +1,33 @@
 import { motion } from 'motion/react';
 import { CheckCircle2, Lock, Trophy } from 'lucide-react';
 
+/**
+ * ========================================
+ * COMPONENTE: WEEKLY GOAL (Meta Semanal)
+ * ========================================
+ * Descrição: Componente visual que exibe a meta semanal de descartes do usuário em um card
+ * animado com barra de progresso. Mostra quantos descartes faltam para atingir a meta
+ * e se o usuário já descartou hoje. Usado na home e dashboard.
+ * 
+ * Funcionalidades principais:
+ * - Exibir meta semanal de descartes
+ * - Mostrar progresso em percentual com barra visual
+ * - Indicador se usuário descartou hoje
+ * - Ícone de troféu quando meta é atingida
+ */
+
 interface WeeklyGoalProps {
   currentProgress: number;
   goalTarget: number;
   hasDiscardedToday: boolean;
 }
 
+/**
+ * COMPONENTE: WeeklyGoal
+ * Componente visual que mostra a meta semanal de descartes, barra de progresso
+ * e o estado do dia (se descartou hoje). Recebe `currentProgress`, `goalTarget`
+ * e `hasDiscardedToday` como props.
+ */
 export function WeeklyGoal({ currentProgress, goalTarget, hasDiscardedToday }: WeeklyGoalProps) {
   const progressPercentage = Math.min((currentProgress / goalTarget) * 100, 100);
 
@@ -18,6 +39,9 @@ export function WeeklyGoal({ currentProgress, goalTarget, hasDiscardedToday }: W
       style={{ background: 'linear-gradient(to bottom right, #ffffff, #f0fdf4)' }}
     >
       <div className="p-5">
+        {/* ========== SEÇÃO: HEADER COM TÍTULO E PROGRESSO CONTADOR ========== */}
+        {/* Renderiza ícone troféu (amarelo), título "Meta Semanal", descrição, 
+            e contador grande mostrando progresso: "X/3 dias" */}
         <div className="flex justify-between items-start mb-4">
           <div>
             <h3 className="font-bold text-lg flex items-center gap-2" style={{ color: '#1e293b' }}>
@@ -34,7 +58,9 @@ export function WeeklyGoal({ currentProgress, goalTarget, hasDiscardedToday }: W
           </div>
         </div>
 
-        {/* Barra de Progresso Manual */}
+        {/* ========== SEÇÃO: BARRA DE PROGRESSO VISUAL ========== */}
+        {/* Renderiza barra cinza com preenchimento verde suave. Largura aumenta suavemente
+            conforme usuário avança em descartes (animação transition 500ms) */}
         <div className="w-full h-3 bg-gray-200 rounded-full mb-4 overflow-hidden">
             <div 
                 className="h-full bg-green-500 transition-all duration-500" 
@@ -42,7 +68,9 @@ export function WeeklyGoal({ currentProgress, goalTarget, hasDiscardedToday }: W
             />
         </div>
 
-        {/* Status do Dia */}
+        {/* ========== SEÇÃO: STATUS DO DIA (DESCARTOU OU NÃO) ========== */}
+        {/* Se hasDiscardedToday: renderiza CheckCircle (verde) + "Descarte de hoje feito! Volte amanhã."
+            Caso contrário: renderiza Lock (amarelo) + "Disponível para hoje. Faça seu descarte para pontuar." */}
         <div className="flex items-center gap-3 p-3 rounded-lg border" style={{ backgroundColor: 'white', borderColor: '#e5e7eb' }}>
           {hasDiscardedToday ? (
             <>

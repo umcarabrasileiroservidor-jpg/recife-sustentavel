@@ -12,6 +12,22 @@ import iconMarker from 'leaflet/dist/images/marker-icon.png';
 import iconRetina from 'leaflet/dist/images/marker-icon-2x.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 
+/**
+ * ========================================
+ * TELA: BIN MAP (Mapa de Lixeiras)
+ * ========================================
+ * Descrição: Exibe mapa interativo com localização de lixeiras próximas ao usuário.
+ * Usa Leaflet para renderizar mapa, carrega pontos de coleta do banco, e permite
+ * navegação via GPS. Cada lixeira exibe info ao clicar (tipo de resíduo, endereço).
+ * 
+ * Funcionalidades principais:
+ * - Mostrar mapa interativo com marcadores de lixeiras
+ * - Localizar posição do usuário via GPS
+ * - Exibir informações de cada lixeira (tipo, endereço, capacidade)
+ * - Centralizar mapa na posição do usuário
+ * - Calcular distância até lixeiras mais próximas
+ */
+
 const DefaultIcon = L.icon({
     iconUrl: iconMarker as unknown as string,
     iconRetinaUrl: iconRetina as unknown as string,
@@ -22,6 +38,10 @@ const DefaultIcon = L.icon({
 });
 L.Marker.prototype.options.icon = DefaultIcon;
 
+/**
+ * COMPONENTE: MapController
+ * Controla a câmera do mapa (zoom, centro). Executa quando lat/lng mudam.
+ */
 function MapController({ lat, lng, zoom = 15 }: any) {
   const map = useMap();
   useEffect(() => { 
@@ -32,6 +52,12 @@ function MapController({ lat, lng, zoom = 15 }: any) {
   }, [lat, lng, zoom]);
   return null;
 }
+
+/**
+ * FUNÇÃO: MapController
+ * Controla a vista (centro/zoom) do mapa Leaflet quando `lat`/`lng` mudam.
+ * Recebe coordenadas e aplica `map.setView()` para centralizar a câmera.
+ */
 
 export function BinMap() {
   const [bins, setBins] = useState<any[]>([]);

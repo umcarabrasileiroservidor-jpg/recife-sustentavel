@@ -10,6 +10,16 @@ import iconMarker from 'leaflet/dist/images/marker-icon.png';
 import iconRetina from 'leaflet/dist/images/marker-icon-2x.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 
+/**
+ * ========================================
+ * COMPONENTE: HOME MAP (Mapa na Tela Inicial)
+ * ========================================
+ * Descrição: Exibe mapa interativo visual das lixeiras próximas ao usuário na tela home.
+ * Versão simplificada (zoom 13, altura fixa 224px) do BinMap. Carrega pontos de coleta
+ * via getLixeiras(), filtra coordenadas inválidas (0,0), renderiza marcadores no mapa.
+ * Tela inicial mostra centro do Recife como ponto de referência padrão.
+ */
+
 const DefaultIcon = L.icon({
     iconUrl: iconMarker as unknown as string,
     iconRetinaUrl: iconRetina as unknown as string,
@@ -20,6 +30,16 @@ const DefaultIcon = L.icon({
 });
 L.Marker.prototype.options.icon = DefaultIcon;
 
+/**
+ * FUNÇÃO: HomeMap
+ * Carrega lixeiras, renderiza mapa via Leaflet, mostra indicador enquanto carregando.
+ * useEffect: Busca lista de lixeiras (getLixeiras), filtra coords válidas, atualiza estado.
+ */
+/**
+ * COMPONENTE: HomeMap
+ * Versão compacta do mapa para a tela inicial. Carrega lixeiras via `getLixeiras()`,
+ * filtra coordenadas inválidas e renderiza marcadores Leaflet com `Popup`.
+ */
 export function HomeMap() {
   const [bins, setBins] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);

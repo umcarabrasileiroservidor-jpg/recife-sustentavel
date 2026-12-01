@@ -2,11 +2,27 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 
+/**
+ * ========================================
+ * COMPONENTE: QR SCANNER
+ * ========================================
+ * Descrição: Renderiza scanner QR em tempo real via câmera do dispositivo.
+ * Usa Html5Qrcode para captura, processa decodificação automática de QR codes,
+ * e dispara callback ao detectar código válido. Gerencia permissões, erros
+ * de câmera, e estado de carregamento do dispositivo.
+ */
+
 interface QrScannerProps {
   onScanSuccess: (decodedText: string) => void;
   scanRegionId: string;
 }
 
+/**
+ * COMPONENTE: QrScannerComponent
+ * Encapsula leitura de QR em tempo real usando `Html5Qrcode`.
+ * Gerencia inicialização da câmera, estados de loading/erro e chama
+ * `onScanSuccess` ao detectar um QR válido. Para a câmera ao desmontar.
+ */
 export const QrScannerComponent: React.FC<QrScannerProps> = ({ onScanSuccess, scanRegionId }) => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);

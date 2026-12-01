@@ -9,6 +9,23 @@ import { useUser } from '../../contexts/UserContext';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { toast } from 'sonner';
+
+/**
+ * ========================================
+ * TELA: PROFILE (Perfil do Usuário)
+ * ========================================
+ * Descrição: Tela de perfil que exibe dados pessoais do usuário (nome, email, CPF, telefone),
+ * nível/badge de usuário, e menu de configurações com abas para dados pessoais, notificações,
+ * privacidade e ajuda. Permite edição de dados e logout.
+ * 
+ * Funcionalidades principais:
+ * - Exibir informações pessoais do usuário autenticado
+ * - Mostrar nível/badge de usuário
+ * - Menu de configurações com múltiplas abas
+ * - Editar dados pessoais (email, telefone, CPF)
+ * - Logout
+ */
+
 interface ProfileProps {
   userData: any;
   onLogout: () => void;
@@ -17,6 +34,12 @@ interface ProfileProps {
 // Sub-telas do Perfil
 type SubScreen = 'menu' | 'personal' | 'notifications' | 'privacy' | 'help';
 
+/**
+ * COMPONENTE: Profile
+ * Tela de perfil do usuário com menu principal e sub-telas (Dados Pessoais,
+ * Notificações, Privacidade). Usa `useUser()` para obter o usuário atual e
+ * gerencia navegação interna via `subScreen`.
+ */
 export function Profile({ onLogout }: ProfileProps) {
   const { user, loading } = useUser();
   const [subScreen, setSubScreen] = useState<SubScreen>('menu');
@@ -26,6 +49,11 @@ export function Profile({ onLogout }: ProfileProps) {
 
   // --- TELAS INTERNAS ---
 
+  /**
+   * COMPONENTE: PersonalDataScreen
+   * Exibe dados pessoais do usuário (nome, email, CPF, telefone) em formulário editável.
+   * Permite validação básica antes de salvar no backend.
+   */
   const PersonalDataScreen = () => (
     <div className="p-6 space-y-6">
        <div className="space-y-4">
@@ -38,6 +66,12 @@ export function Profile({ onLogout }: ProfileProps) {
     </div>
   );
 
+  /**
+   * COMPONENTE: PersonalDataScreen
+   * Subtela que exibe os dados pessoais do usuário em campos de leitura.
+   * Indica que alterações sensíveis precisam de suporte para serem atualizadas.
+   */
+
   const NotificationsScreen = () => (
     <div className="p-6 text-center space-y-4">
       <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
@@ -48,6 +82,11 @@ export function Profile({ onLogout }: ProfileProps) {
     </div>
   );
 
+  /**
+   * COMPONENTE: NotificationsScreen
+   * Subtela simples que informa sobre notificações do usuário (placeholder).
+   */
+
   const PrivacyScreen = () => (
     <div className="p-6 space-y-4">
       <Card><CardContent className="p-4 text-sm">Seus dados são protegidos com criptografia de ponta a ponta no banco de dados Neon (PostgreSQL).</CardContent></Card>
@@ -55,12 +94,20 @@ export function Profile({ onLogout }: ProfileProps) {
     </div>
   );
 
+  /**
+   * COMPONENTE: PrivacyScreen
+   * Subtela que descreve como os dados do usuário são protegidos e compartilhados.
+   */
+
   // --- RENDERIZAÇÃO PRINCIPAL ---
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
       
       {/* Cabeçalho Dinâmico */}
+      {/* ========== SEÇÃO: HEADER COM AVATAR, NOME E NÍVEL OU BOTÃO VOLTAR ========== */}
+      {/* Se subScreen é 'menu': renderiza avatar grande do usuário, nome, e badge de nível.
+          Caso contrário: renderiza botão voltar + título da sub-tela (Dados Pessoais, Notificações, etc) */}
       <div className="bg-primary text-primary-foreground p-6 pb-12 rounded-b-3xl shadow-lg transition-all duration-300">
         {subScreen === 'menu' ? (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center pt-4">
@@ -86,6 +133,9 @@ export function Profile({ onLogout }: ProfileProps) {
       </div>
 
       {/* Conteúdo Dinâmico */}
+      {/* ========== SEÇÃO: CONTEÚDO PRINCIPAL (MENU OU SUB-TELAS) ========== */}
+      {/* Se subScreen é 'menu': renderiza 2 cards de stats (descartes, pontos) + menu 4 itens.
+          Caso contrário: renderiza conteúdo da sub-tela (PersonalDataScreen, NotificationsScreen, etc) */}
       <div className="relative z-10 -mt-8">
         <AnimatePresence mode="wait">
           {subScreen === 'menu' ? (
@@ -94,13 +144,13 @@ export function Profile({ onLogout }: ProfileProps) {
               initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -20 }}
               className="px-6 space-y-6"
             >
-              {/* Stats */}
+              {/* STATS CARDS - Exibe contadores: Total Descartes, Saldo Pontos */}
               <div className="grid grid-cols-2 gap-4">
                 <Card className="border-none shadow-md"><CardContent className="p-4 text-center"><div className="text-2xl font-bold text-primary">{user.total_descartes || 0}</div><p className="text-xs text-muted-foreground uppercase">Descartes</p></CardContent></Card>
                 <Card className="border-none shadow-md"><CardContent className="p-4 text-center"><div className="text-2xl font-bold text-secondary-foreground">{user.saldo_pontos}</div><p className="text-xs text-muted-foreground uppercase">Pontos</p></CardContent></Card>
               </div>
 
-              {/* Menu Items */}
+              {/* MENU ITEMS - 4 abas: Dados Pessoais, Notificações, Privacidade, Ajuda */}
               <div className="space-y-3">
                 <MenuItem icon={User} label="Dados pessoais" onClick={() => setSubScreen('personal')} />
                 <MenuItem icon={Bell} label="Notificações" onClick={() => setSubScreen('notifications')} />
@@ -108,6 +158,7 @@ export function Profile({ onLogout }: ProfileProps) {
                 <MenuItem icon={HelpCircle} label="Ajuda e suporte" onClick={() => toast.info("Suporte: contato@recife.pe.gov.br")} />
               </div>
 
+              {/* LOGOUT BUTTON - Sair da conta (vermelha, destrói sessão) */}
               <div className="pt-4">
                 <Button variant="outline" className="w-full h-12 text-destructive border-destructive/30 hover:bg-destructive/5" onClick={onLogout}>
                   <LogOut className="w-5 h-5 mr-2" /> Sair da conta
@@ -134,6 +185,11 @@ export function Profile({ onLogout }: ProfileProps) {
 }
 
 // Componente Auxiliar de Menu
+/**
+ * COMPONENTE: MenuItem
+ * Card clicável com ícone, label, e seta. Usado para navegação entre sub-telas do perfil.
+ * Feedback visual: hover escurece fundo, click reduz escala por 2% (active:scale-98).
+ */
 function MenuItem({ icon: Icon, label, onClick }: any) {
   return (
     <Card onClick={onClick} className="cursor-pointer hover:bg-muted/50 transition-all border-none shadow-sm active:scale-[0.98]">

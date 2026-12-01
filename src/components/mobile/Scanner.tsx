@@ -13,6 +13,11 @@ import { registrarDescarte } from '../../services/dataService';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../ui/dialog';
 
 // --- SUPER COMPRESSÃO ---
+/**
+ * FUNÇÃO: compressImage
+ * Reduz resolução e qualidade de uma imagem base64 usando um canvas.
+ * Retorna uma nova imagem em base64 (JPEG) otimizada para upload.
+ */
 const compressImage = (base64Str: string): Promise<string> => {
   return new Promise((resolve) => {
     const img = new Image();
@@ -63,6 +68,12 @@ export function Scanner({ onNavigate }: ScannerProps) {
     }
   }, [user]);
 
+  /**
+   * FUNÇÃO: handleScanSuccess
+   * Recebe o texto decodificado do QR, interpreta `id` e `type`, salva em
+   * `binData`, notifica o usuário e avança o fluxo para a etapa de foto.
+   */
+
   const handleScanSuccess = (decodedText: string) => {
     const parts = decodedText.split(':');
     let type = parts.length > 1 ? parts[1].trim() : 'Reciclável';
@@ -97,11 +108,22 @@ export function Scanner({ onNavigate }: ScannerProps) {
     }
   };
 
+  /**
+   * FUNÇÃO: processAndSend
+   * Comprime a imagem, chama `registrarDescarte` enviando tipo e imagem e
+   * atualiza o estado `step` conforme o resultado (sending → success/erro).
+   */
+
   const handleWebcamCapture = () => {
     const imageSrc = webcamRef.current?.getScreenshot();
     if (imageSrc) processAndSend(imageSrc);
     else toast.error("Erro na câmera.");
   };
+
+  /**
+   * FUNÇÃO: handleWebcamCapture
+   * Captura screenshot da `Webcam` e envia para processamento via `processAndSend`.
+   */
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -114,6 +136,11 @@ export function Scanner({ onNavigate }: ScannerProps) {
       reader.readAsDataURL(file);
     }
   };
+
+  /**
+   * FUNÇÃO: handleFileSelect
+   * Lê arquivo selecionado pelo usuário, converte para base64 e chama `processAndSend`.
+   */
 
   const getProgress = () => {
     switch(step) {

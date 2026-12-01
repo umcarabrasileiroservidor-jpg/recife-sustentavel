@@ -11,6 +11,19 @@ import { Home as HomeIcon, ScanLine, History as HistoryIcon, Wallet as WalletIco
 import { motion } from 'motion/react';
 import { UserData } from '../App';
 
+/*
+• Tela MobileApp - Descrição: Componente wrapper que organiza as telas móveis do app
+  (Home, Scanner, Histórico, Carteira, Recompensas, Penalidades, Mapa, Perfil) e
+  exibe navegação inferior para alternar entre elas. Mantém estado de tela atual.
+  (Máximo 5 linhas)
+• Função de cadastro - Esta função, no contexto móvel, representa fluxos que
+  iniciam criação de recursos pelo usuário (ex.: submissão de novo descarte via Scanner)
+  — prepara dados e navega para o fluxo apropriado. (Máximo 5 linhas)
+• Função de submit - Esta Função é responsável por enviar formulários do app
+  (ex.: enviar imagem do Scanner ou resgatar recompensa) usando fetch POST/PUT
+  para os endpoints da API e tratar respostas/erros. (Máximo 5 linhas)
+*/
+
 interface MobileAppProps {
   userData: UserData;
   onLogout: () => void;
@@ -19,6 +32,13 @@ interface MobileAppProps {
 // Define o tipo localmente para garantir compatibilidade
 type Screen = 'home' | 'scanner' | 'history' | 'wallet' | 'rewards' | 'penalties' | 'map' | 'profile';
 
+/**
+ * COMPONENTE: MobileApp
+ * Wrapper das telas da aplicação mobile. Mantém `currentScreen` e fornece a
+ * navegação inferior para alternar entre telas como Home, Scanner, Histórico,
+ * Carteira, Recompensas, Penalidades, Mapa e Perfil. `handleNavigate` é usado
+ * como adaptador para navegação entre componentes filhos.
+ */
 export function MobileApp({ userData, onLogout }: MobileAppProps) {
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
 
@@ -27,6 +47,14 @@ export function MobileApp({ userData, onLogout }: MobileAppProps) {
   const handleNavigate = (screen: any) => {
     setCurrentScreen(screen as Screen);
   };
+
+  /**
+   * FUNÇÃO: handleNavigate
+   * Pequeno wrapper que converte o valor recebido (provavelmente string) para o
+   * tipo `Screen` e atualiza o estado `currentScreen`. Usado por componentes
+   * filhos para pedir navegação (ex.: Home, Scanner).
+   */
+  
 
   const screens = {
     home: <Home userData={userData} onNavigate={handleNavigate} />,

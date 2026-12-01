@@ -1,8 +1,17 @@
+/**
+ * ========================================
+ * ROTA: /api/recompensa
+ * ========================================
+ * Descrição: Endpoint para resgatar recompensas. Verifica saldo do usuário,
+ * realiza débito e registra transação dentro de uma transação atômica (BEGIN/COMMIT).
+ */
+
 import pool from './db'; // Importa a conexão que você já tem
 import { autenticar } from './auth'; // Reaproveita sua autenticação
 
 export default async function handler(req: any, res: any) {
-  // Configura CORS padrão (igual aos outros arquivos)
+  // ========== SEÇÃO: CORS ==========
+  // Configura CORS padrão e permite métodos que o endpoint usa.
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
@@ -12,15 +21,19 @@ export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método não permitido' });
 
   try {
-    // 1. Segurança: Verifica quem está chamando
+    // ========== SEÇÃO: AUTENTICAÇÃO ==========
+    // Verifica token e autoriza o usuário a realizar resgate.
     const usuario = autenticar(req);
     if (!usuario) {
       return res.status(401).json({ error: 'Não autorizado' });
     }
 
+    // ========== SEÇÃO: VALIDAÇÃO DO BODY ==========
+    // Recebe { cost, title } do corpo da requisição para processar o resgate.
     const { cost, title } = req.body; // Recebe o custo e o nome do prêmio
 
-    // 2. Verifica saldo no Banco
+    // ========== SEÇÃO: VERIFICA SALDO ==========
+    // Consulta saldo atual do usuário e retorna 400 se insuficiente.
     const { rows } = await pool.query('SELECT saldo_pontos FROM usuarios WHERE id = $1', [usuario.userId]);
     const userDb = rows[0];
 
@@ -28,8 +41,8 @@ export default async function handler(req: any, res: any) {
       return res.status(400).json({ error: 'Saldo insuficiente' });
     }
 
-    // 3. Transação Atômica (Desconta e Registra)
-    // (Fazemos tudo de uma vez para não dar erro de contabilidade)
+    // ========== SEÇÃO: TRANSACAO ATÔMICA ==========
+    // Inicia transação, debita saldo e registra transação no histórico; rollback em erro.
     const client = await (pool as any).connect();
     try {
       await client.query('BEGIN');
@@ -55,6 +68,8 @@ export default async function handler(req: any, res: any) {
     }
 
   } catch (error: any) {
+    // ========== SEÇÃO: ERRO ==========
+    // Loga o erro e retorna 500 com mensagem apropriada.
     console.error('recompensa error', error);
     return res.status(500).json({ error: error.message || 'Erro ao processar resgate' });
   }

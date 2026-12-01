@@ -10,12 +10,39 @@ import { WeeklyGoal } from './WeeklyGoal';
 import { HomeMap } from './HomeMap';
 import { toast } from 'sonner';
 
+/**
+ * ========================================
+ * TELA: HOME (Dashboard Principal)
+ * ========================================
+ * Descrição: A tela Home é o dashboard principal após o usuário fazer login. 
+ * Exibe o saldo de pontos (Capivaras), a meta semanal de descartes, botão para escanear,
+ * e o mapa de lixeiras próximas. Verifica limite de 24h entre descartes e atualiza saldo em tempo real.
+ * 
+ * Funcionalidades principais:
+ * - Exibir saldo de pontos atual do usuário
+ * - Mostrar progresso semanal de descartes
+ * - Verificar se usuário pode escanear (limite de 24h)
+ * - Exibir mapa com pontos de coleta próximos
+ */
+
+/**
+ * COMPONENTE: Home
+ * Dashboard principal do usuário. Mostra saldo atual, meta semanal, botão para
+ * escanear e preview do mapa. Atualiza saldo com `refreshUser()` e verifica o
+ * limite de 24h para novos descartes periodicamente.
+ */
 export function Home({ onNavigate }: any) {
   // Adicionamos o 'refreshUser' para atualizar o saldo
   const { user, loading, refreshUser } = useUser();
   const [availability, setAvailability] = useState({ allowed: true, timeLeft: '' });
   const [weeklyCount, setWeeklyCount] = useState(0);
 
+  /**
+   * EFEITO: Inicialização e Atualização do Dashboard
+   * Executado ao montar o componente: força atualização do saldo, 
+   * carrega meta semanal do banco, e verifica se limite de 24h foi atingido.
+   * Atualiza a verificação a cada 60 segundos.
+   */
   useEffect(() => {
     // 1. FORÇA A ATUALIZAÇÃO DO SALDO AO ABRIR A HOME
     refreshUser();
@@ -39,6 +66,12 @@ export function Home({ onNavigate }: any) {
     }
   }, [refreshUser]); // Executa sempre que o componente montar
 
+  /**
+   * FUNÇÃO: handleScanClick
+   * Valida se o usuário pode escanear (verifica limite de 24h).
+   * Se não puder, mostra toast com tempo restante.
+   * Se puder, navega para a tela de scanner.
+   */
   const handleScanClick = () => {
     if (!availability.allowed) {
       toast.error(`Limite diário atingido. Volte em ${availability.timeLeft}`);
@@ -46,6 +79,12 @@ export function Home({ onNavigate }: any) {
     }
     onNavigate('scanner');
   };
+
+  /**
+   * FUNÇÃO: handleScanClick
+   * Verifica se o usuário pode escanear agora (`availability.allowed`). Se não,
+   * exibe toast com tempo restante; caso positivo, navega para a tela do scanner.
+   */
 
   if (loading) return <div className="h-screen flex items-center justify-center bg-white"><Loader2 className="animate-spin text-green-600 w-8 h-8" /></div>;
   
@@ -61,7 +100,9 @@ export function Home({ onNavigate }: any) {
   return (
     <div className="min-h-full pb-24" style={{ backgroundColor: '#f8fafc' }}>
       
-      {/* Header Verde Escuro */}
+      {/* ========== SEÇÃO: HEADER VERDE COM SAUDAÇÃO E SALDO ========== */}
+      {/* Renderiza cabeçalho verde com nome do usuário, título animado, 
+          e card de saldo com botão "Trocar" para acessar recompensas */}
       <div 
         className="pt-8 pb-12 px-6 rounded-b-[2.5rem] shadow-xl relative overflow-hidden"
         style={{ backgroundColor: '#2E8B57', color: 'white' }}
@@ -78,7 +119,7 @@ export function Home({ onNavigate }: any) {
           </div>
         </motion.div>
 
-        {/* Card de Saldo */}
+        {/* CARD SALDO: Exibe pontos atuais e botão "Trocar" (redireciona para Rewards) */}
         <motion.div 
           initial={{ scale: 0.95, opacity: 0 }} 
           animate={{ scale: 1, opacity: 1 }} 
@@ -110,7 +151,9 @@ export function Home({ onNavigate }: any) {
       {/* Conteúdo */}
       <div className="px-6 -mt-6 relative z-20 space-y-6">
         
-        {/* Botão Scanner */}
+        {/* ========== SEÇÃO: BOTÃO SCANNER COM STATUS DE DISPONIBILIDADE ========== */}
+        {/* Renderiza botão "Escanear Lixo" ou "Volte Amanhã" baseado em limite de 24h.
+            Mostra ícone de scanner (verde) ou cadeado (cinza). Status animado. */}
         <motion.button
           whileTap={{ scale: 0.98 }}
           onClick={handleScanClick}
@@ -139,14 +182,18 @@ export function Home({ onNavigate }: any) {
           </div>
         </motion.button>
 
-        {/* Meta Semanal */}
+        {/* ========== SEÇÃO: META SEMANAL DE DESCARTES ========== */}
+        {/* Renderiza componente WeeklyGoal com progresso visual animado.
+            Mostra quantos descartes foram feitos vs. meta de 3 por semana. */}
         <WeeklyGoal 
           currentProgress={weeklyCount} 
           goalTarget={3} 
           hasDiscardedToday={!availability.allowed} 
         />
 
-        {/* Mapa */}
+        {/* ========== SEÇÃO: MAPA DE LIXEIRAS PRÓXIMAS ========== */}
+        {/* Renderiza miniatura do mapa com pontos de coleta próximos.
+            Botão "Ver mapa completo" redireciona para tela BinMap em tela cheia. */}
         <div>
           <div className="flex justify-between items-end mb-3">
             <h3 className="font-bold text-lg" style={{ color: '#334155' }}>Pontos Próximos</h3>
@@ -163,7 +210,9 @@ export function Home({ onNavigate }: any) {
           </div>
         </div>
 
-        {/* Card Impacto */}
+        {/* ========== SEÇÃO: CARD DE IMPACTO AMBIENTAL ========== */}
+        {/* Renderiza card com gradiente verde exibindo CO2 evitado pelo usuário.
+            Métrica estática "2.5kg de CO₂" - pode ser atualizada dinamicamente. */}
         <div 
           className="rounded-xl p-5 flex items-center justify-between shadow-lg mb-8 text-white"
           style={{ background: 'linear-gradient(to right, #2E8B57, #059669)' }}

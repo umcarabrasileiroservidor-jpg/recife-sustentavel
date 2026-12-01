@@ -1,3 +1,12 @@
+/**
+ * ========================================
+ * MÓDULO: admin-api (Endpoints Administrativos)
+ * ========================================
+ * Descrição: Rota única que centraliza operações administrativas
+ * (dashboard, gestão de usuários, lixeiras, recompensas, penalidades,
+ * auditoria de descartes e relatórios). Retorna JSON e usa pool/Neon.
+ */
+
 import pool from './db';
 
 export default async function handler(req: any, res: any) {

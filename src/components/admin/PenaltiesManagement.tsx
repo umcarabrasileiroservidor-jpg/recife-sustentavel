@@ -12,28 +12,74 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { toast } from 'sonner';
 import { Avatar, AvatarFallback } from '../ui/avatar';
-// CORREÇÃO: Importando as funções corretas
 import { getAdminPenalties, getAdminUsers, createAdminPenalty, deleteAdminPenalty } from '../../services/dataService';
 
+/**
+ * ========================================
+ * TELA: PENALTIES MANAGEMENT (Gerenciamento de Penalidades)
+ * ========================================
+ * Descrição: Tela administrativa para aplicar e revogar penalidades de usuários.
+ * Permite selecionar usuário, tipo de penalidade (aviso/suspensão/banimento), duração,
+ * e motivo. Exibe tabela com todas as penalidades ativas e histórico com opção de revogar.
+ */
+
+
 export function PenaltiesManagement() {
+  /**
+   * ESTADO: penalties
+   * Array de penalidades carregadas do backend.
+   */
   const [penalties, setPenalties] = useState<any[]>([]);
+  
+  /**
+   * ESTADO: users
+   * Array de usuários para dropdown de seleção ao aplicar penalidade.
+   */
   const [users, setUsers] = useState<any[]>([]);
+  
+  /**
+   * ESTADO: searchQuery
+   * String para filtrar penalidades por nome de usuário.
+   */
   const [searchQuery, setSearchQuery] = useState('');
+  
+  /**
+   * ESTADO: showApplyDialog
+   * Controla visibilidade do modal para aplicar nova penalidade.
+   */
   const [showApplyDialog, setShowApplyDialog] = useState(false);
   
-  // Estados do Formulário
+  /**
+   * ESTADO: selectedUserId, penaltyType, penaltyReason, penaltyDuration
+   * Campos do formulário de aplicação de penalidade.
+   */
   const [selectedUserId, setSelectedUserId] = useState('');
   const [penaltyType, setPenaltyType] = useState('aviso');
   const [penaltyReason, setPenaltyReason] = useState('');
   const [penaltyDuration, setPenaltyDuration] = useState('');
 
+  /**
+   * FUNÇÃO: loadData
+   * Busca lista de penalidades e usuários do backend.
+   */
   const loadData = async () => {
     getAdminPenalties().then(setPenalties);
     getAdminUsers().then(setUsers);
   };
 
+  /**
+   * FUNÇÃO: loadData (explicação)
+   * Carrega penalidades e usuários para popular a tabela e o dropdown do modal.
+   * Usado ao montar o componente e após aplicar/revogar penalidades.
+   */
+
   useEffect(() => { loadData(); }, []);
 
+  /**
+   * FUNÇÃO: handleApply
+   * Valida campos obrigatórios, cria penalidade via createAdminPenalty().
+   * Exibe toast, fecha modal, recarrega lista se sucesso.
+   */
   const handleApply = async () => {
     if (!selectedUserId || !penaltyReason) {
       toast.error("Preencha os campos obrigatórios.");
@@ -58,6 +104,17 @@ export function PenaltiesManagement() {
     }
   };
 
+  /**
+   * FUNÇÃO: handleApply
+   * Valida o formulário de nova penalidade, chama `createAdminPenalty()` e
+   * atualiza a interface (toast, fechamento do modal e recarregamento) em caso de sucesso.
+   */
+
+  /**
+   * FUNÇÃO: handleRevoke
+   * Revoga penalidade ativa com confirmação via deleteAdminPenalty().
+   * Recarrega lista ao sucesso.
+   */
   const handleRevoke = async (id: string) => {
     if (confirm('Revogar penalidade?')) {
         const success = await deleteAdminPenalty(id);
@@ -70,12 +127,24 @@ export function PenaltiesManagement() {
     }
   };
 
+  /**
+   * FUNÇÃO: handleRevoke
+   * Confirma com o usuário e revoga a penalidade chamando `deleteAdminPenalty()`.
+   * Recarrega a lista de penalidades ao concluir.
+   */
+
+  /**
+   * VARIÁVEL: filteredPenalties
+   * Array filtrado por searchQuery (nome de usuário, case-insensitive).
+   */
   const filteredPenalties = penalties.filter((penalty) =>
     (penalty.user || '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
     <div className="p-6 space-y-6 max-w-[1400px]">
+      {/* ========== SEÇÃO: HEADER COM TÍTULO E BOTÃO APLICAR ========== */}
+      {/* Renderiza título "Gerenciamento de Penalidades" com contagem + botão "Aplicar Penalidade" (abre modal). */}
       <div className="flex items-center justify-between">
         <div>
           <h2>Gerenciamento de Penalidades</h2>
@@ -88,6 +157,10 @@ export function PenaltiesManagement() {
               <Plus className="w-4 h-4 mr-2" /> Aplicar Penalidade
             </Button>
           </DialogTrigger>
+          
+          {/* ========== SEÇÃO: MODAL APLICAR PENALIDADE ========== */}
+          {/* Dialog com formulário: Seleção usuário, tipo (aviso/suspensão/banimento),
+              duração (se suspensão), e motivo. Botão "Aplicar" chama handleApply(). */}
           <DialogContent>
             <DialogHeader><DialogTitle>Nova Penalidade</DialogTitle></DialogHeader>
             
@@ -128,7 +201,9 @@ export function PenaltiesManagement() {
         </Dialog>
       </div>
 
-      {/* Tabela */}
+      {/* ========== SEÇÃO: TABELA DE PENALIDADES ========== */}
+      {/* Renderiza tabela com colunas: Avatar+Usuário/Email, Tipo (badge), Motivo (truncado),
+          Status (ativa = vermelho, revogada = cinza), Ação (Revogar se ativa). */}
       <Card>
         <CardContent className="p-0">
           <Table>

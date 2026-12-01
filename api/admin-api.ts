@@ -24,6 +24,12 @@ export default async function handler(req: any, res: any) {
   try {
     const { rows } = await pool.query('SELECT is_admin FROM usuarios WHERE id = $1', [payload.userId]);
     if (!rows[0]?.is_admin) return res.status(403).json({ error: 'Acesso restrito a administradores' });
+    // Conta de demonstração (@recife.demo): pode navegar, criar e auditar,
+    // mas não pode excluir dados nem alterar usuários.
+    const ehDemo = String(payload.email || '').endsWith('@recife.demo');
+    if (ehDemo && (req.method === 'DELETE' || (req.query.type === 'users' && req.method !== 'GET'))) {
+      return res.status(403).json({ error: 'Ação desabilitada na conta de demonstração' });
+    }
   } catch (e) {
     return res.status(500).json({ error: 'Erro ao verificar permissões' });
   }

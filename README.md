@@ -89,6 +89,8 @@ Criados pelo `seed_demo.sql` — senha de ambos: `senha123`
 | `cidadao@recife.demo` | Cidadão (app) |
 | `admin@recife.demo` | Administrador (painel) |
 
+> 🔒 **Modo demonstração:** as contas de demo podem navegar e cadastrar, mas não conseguem excluir registros nem alterar usuários/senhas — assim a demo pública não pode ser apagada.
+
 ## ☁️ Deploy
 
 Projeto pronto para a Vercel (`vercel.json`): o frontend é gerado em `dist/` e cada arquivo de `api/` vira uma função. Configure `DATABASE_URL`, `JWT_SECRET` e `BLOB_READ_WRITE_TOKEN` nas variáveis de ambiente do projeto.

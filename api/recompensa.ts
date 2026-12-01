@@ -29,37 +29,44 @@ export default async function handler(req: any, res: any) {
     }
 
     // ========== SEÇÃO: VALIDAÇÃO DO BODY ==========
-    // Recebe { cost, title } do corpo da requisição para processar o resgate.
-    const { cost, title } = req.body; // Recebe o custo e o nome do prêmio
-
-    // ========== SEÇÃO: VERIFICA SALDO ==========
-    // Consulta saldo atual do usuário e retorna 400 se insuficiente.
-    const { rows } = await pool.query('SELECT saldo_pontos FROM usuarios WHERE id = $1', [usuario.userId]);
-    const userDb = rows[0];
-
-    if (!userDb || userDb.saldo_pontos < cost) {
-      return res.status(400).json({ error: 'Saldo insuficiente' });
+    // Recebe apenas o ID da recompensa. O custo é lido do banco — nunca confiar no valor enviado pelo cliente.
+    const { recompensaId } = req.body || {};
+    if (!recompensaId) {
+      return res.status(400).json({ error: 'Recompensa não informada' });
     }
+    const recompensa = await pool.query(
+      'SELECT titulo, custo_pontos FROM recompensas WHERE id = $1 AND ativo = true',
+      [recompensaId]
+    );
+    if (recompensa.rows.length === 0) {
+      return res.status(404).json({ error: 'Recompensa não encontrada' });
+    }
+    const { titulo, custo_pontos: cost } = recompensa.rows[0];
 
     // ========== SEÇÃO: TRANSACAO ATÔMICA ==========
-    // Inicia transação, debita saldo e registra transação no histórico; rollback em erro.
+    // Debita somente se houver saldo (checagem e débito no mesmo UPDATE) e registra no histórico.
     const client = await (pool as any).connect();
     try {
       await client.query('BEGIN');
 
-      // Debita
-      await client.query('UPDATE usuarios SET saldo_pontos = saldo_pontos - $1 WHERE id = $2', [cost, usuario.userId]);
+      const debito = await client.query(
+        'UPDATE usuarios SET saldo_pontos = saldo_pontos - $1 WHERE id = $2 AND saldo_pontos >= $1 RETURNING saldo_pontos',
+        [cost, usuario.userId]
+      );
+      if (debito.rows.length === 0) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ error: 'Saldo insuficiente' });
+      }
 
-      // Registra no histórico
       await client.query(
-        `INSERT INTO transacoes (usuario_id, tipo, descricao, valor, criado_em) 
+        `INSERT INTO transacoes (usuario_id, tipo, descricao, valor, criado_em)
          VALUES ($1, 'resgate', $2, $3, NOW())`,
-        [usuario.userId, `Resgate: ${title}`, -cost]
+        [usuario.userId, `Resgate: ${titulo}`, -cost]
       );
 
       await client.query('COMMIT');
 
-      return res.status(200).json({ success: true, novoSaldo: userDb.saldo_pontos - cost });
+      return res.status(200).json({ success: true, novoSaldo: debito.rows[0].saldo_pontos });
     } catch (err) {
       await client.query('ROLLBACK'); // Desfaz se der erro
       throw err;

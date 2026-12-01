@@ -45,7 +45,6 @@ Ir em **Settings → Environment Variables** e adicionar:
 | `DATABASE_URL` | URL Neon completa | `postgresql://neondb_owner:npg_...` |
 | `JWT_SECRET` | String secreta | `insira_sua_chave_secreta_aqui` |
 | `BLOB_READ_WRITE_TOKEN` | Token Vercel Blob (opcional) | `seu_token_blob_aqui` |
-| `GOOGLE_API_KEY` | Google Gemini key (opcional) | `sua_chave_google_gemini_aqui` |
 
 **⚠️ IMPORTANTE:** Para cada variável, marque **Production** (checkbox verde).
 
@@ -58,7 +57,7 @@ Ir em **Settings → Environment Variables** e adicionar:
 vercel dev
 
 # Terminal 2: Testar endpoints
-node test-endpoints.js
+node scripts/test-endpoints.js
 ```
 
 **Esperado:**
@@ -104,8 +103,8 @@ vercel logs recife-sustentavel-app-main
 
 | Script | Comando | O Que Faz |
 |--------|---------|----------|
-| Testar BD | `node test-db-connection.js` | Conecta ao Neon e verifica schema |
-| Testar API | `node test-endpoints.js` | Testa `/api/auth/register`, `/api/login`, `/api/me` |
+| Testar BD | `node scripts/test-db-connection.js` | Conecta ao Neon e verifica schema |
+| Testar API | `node scripts/test-endpoints.js` | Testa `/api/auth/register`, `/api/login`, `/api/me` |
 | Build Vite | `npm run build` | Gera pasta `dist/` |
 | Build+Vercel | `npm run build && vercel dev` | Testa build + endpoints localmente |
 | TypeScript | `npx tsc --noEmit` | Verifica erros de tipo |
@@ -205,7 +204,7 @@ Frontend usa os dados ou redireciona para login se expirou
 
 ## 📈 Próximas Features (Futuro)
 
-1. Implementar endpoint `/api/descarte` com validação IA (Google Gemini)
+1. Validação automática das fotos de descarte (hoje a validação é feita pela auditoria do admin)
 2. Implementar upload de imagens para Vercel Blob
 3. Implementar resgatar recompensas (`/api/recompensa`)
 4. Implementar dashboard admin

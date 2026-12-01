@@ -187,27 +187,8 @@ CREATE TABLE IF NOT EXISTS penalidades (
 -- Sugestão operacional: ao aplicar uma penalidade, insira também em `transacoes` um
 -- registro com tipo 'penalidade' para justificar débito de pontos, se aplicável.
 
--- ============================================
--- 9. DADOS INICIAIS
--- ============================================
+-- Dados de demonstração: veja database/seed_demo.sql
 
--- Pontos de coleta
-INSERT INTO pontos_coleta (nome_local, latitude, longitude, tipos_aceitos) VALUES
-('Praça do Derby', -8.0522, -34.8956, ARRAY['Plástico','Papel','Metal','Vidro']),
-('Shopping Recife', -8.1194, -34.9050, ARRAY['Eletrônico','Pilhas','Baterias']),
-('Parque da Jaqueira', -8.0389, -34.8989, ARRAY['Orgânico','Plástico','Metal']),
-('Boa Viagem (Posto 7)', -8.1277, -34.8948, ARRAY['Plástico','Metal','Vidro']),
-('Casa Forte', -8.0265, -34.9264, ARRAY['Orgânico','Seco']);
-
--- Recompensas
-INSERT INTO recompensas (titulo, descricao, custo_pontos, parceiro) VALUES
-('Vale Cinema', 'Ingresso grátis em salas 2D', 500, 'Cinépolis'),
-('Desconto VEM', 'Crédito de R$ 10 no cartão VEM', 300, 'Grande Recife'),
-('Vale Shopping', 'R$ 50 off em lojas parceiras', 500, 'Shopping Recife'),
-('Desconto iFood', 'R$ 20 off em pedidos acima de R$ 40', 200, 'iFood');
-
--- Torna você Admin (opcional)
-UPDATE usuarios SET is_admin = true WHERE email = 'seu-email@exemplo.com';
 
 -- ================================================================================
 -- Exemplos úteis de queries (para desenvolvedores/testes)

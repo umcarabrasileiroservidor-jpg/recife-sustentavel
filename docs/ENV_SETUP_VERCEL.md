@@ -12,7 +12,6 @@ Abra `.env.local` e copie os valores:
 DATABASE_URL=postgresql://...  # URL do Neon
 JWT_SECRET=insira_sua_chave_secreta_aqui    # Segredo JWT (não comitar!)
 BLOB_READ_WRITE_TOKEN=seu_token_blob_aqui   # Token Vercel Blob (opcional para descarte)
-GOOGLE_API_KEY=sua_chave_google_gemini_aqui # Google Gemini key (opcional)
 ```
 
 ### Passo 2: Abrir Dashboard do Vercel
@@ -30,7 +29,6 @@ Para cada variável, clique em **Add New** e preencha:
 | `DATABASE_URL` | `postgresql://neondb_owner:npg_...` | ✓ |
 | `JWT_SECRET` | `insira_sua_chave_secreta_aqui` | ✓ |
 | `BLOB_READ_WRITE_TOKEN` | `seu_token_blob_aqui` | ✓ |
-| `GOOGLE_API_KEY` | `sua_chave_google_gemini_aqui` | ✓ |
 
 **Importante:** Certifique-se de marcar **Production** para cada uma (o checkbox verde).
 

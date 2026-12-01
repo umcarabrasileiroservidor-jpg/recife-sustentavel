@@ -1,6 +1,6 @@
 **BACK README**
 
-Este documento descreve os handlers do backend em `api/` e as dependências relevantes (autenticação, conexão com DB, etc.). O objetivo é espelhar o nível de detalhe do `FRONT_README.md`: cada arquivo/rota com o que faz, métodos HTTP, payloads esperados, efeitos no banco e exemplos de uso.
+Este documento descreve os handlers do backend em `api/` e as dependências relevantes (autenticação, conexão com DB, etc.). O objetivo é espelhar o nível de detalhe do `docs/FRONTEND.md`: cada arquivo/rota com o que faz, métodos HTTP, payloads esperados, efeitos no banco e exemplos de uso.
 
 **Variáveis de Ambiente Relevantes**:
 - `DATABASE_URL`: string de conexão PostgreSQL (Neon). Obrigatória para operações de DB.
@@ -51,11 +51,11 @@ Este documento descreve os handlers do backend em `api/` e as dependências rele
 
 - **`api/recompensa.ts`**: processa resgates
   - **Endpoint**: `POST /api/recompensa`
-  - **Body esperado**: `{ cost, title }` (o frontend envia também userId no body em alguns casos)
+  - **Body esperado**: `{ recompensaId }` — o custo e o título são lidos do banco (o servidor não confia em valores enviados pelo cliente)
   - **O que faz**:
     - Autentica o usuário.
-    - Verifica saldo (`SELECT saldo_pontos FROM usuarios WHERE id = $1`).
-    - Inicia transação SQL (`BEGIN`) e faz `UPDATE usuarios SET saldo_pontos = saldo_pontos - $1` e `INSERT INTO transacoes` com tipo `resgate`.
+    - Busca a recompensa ativa pelo ID e usa o `custo_pontos` do banco.
+    - Em uma transação, debita com `UPDATE ... WHERE saldo_pontos >= custo` (checagem e débito atômicos) e registra em `transacoes` com tipo `resgate`.
     - `COMMIT` / `ROLLBACK` em caso de erro.
   - **Respostas**: `{ success: true, novoSaldo: <number> }` ou erro 400 se saldo insuficiente.
 
@@ -82,7 +82,7 @@ Este documento descreve os handlers do backend em `api/` e as dependências rele
 **Mapeamento com `src/services/dataService.ts` (front → back)**
 - `getCurrentUserProfile()` → `GET /api/me`
 - `registrarDescarte(...)` → `POST /api/descarte` (body: `{ tipo_residuo, imageBase64, multiplicador_volume }`)
-- `resgatarRecompensa(cost, title)` → `POST /api/recompensa` (body: `{ cost, title }`)
+- `resgatarRecompensa(cost, title, id)` → `POST /api/recompensa` (body: `{ recompensaId }`)
 - `getLixeiras()` → `GET /api/user-api?type=lixeiras`
 - `getRecompensas()` → `GET /api/user-api?type=recompensas`
 - Admin functions → `GET/POST/PUT/DELETE /api/admin-api?type=...`
@@ -116,7 +116,7 @@ curl -X POST 'https://<host>/api/descarte' \
 curl -X POST 'https://<host>/api/recompensa' \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer <TOKEN>' \
-  -d '{"cost":100,"title":"Voucher Café"}'
+  -d '{"recompensaId":"<uuid-da-recompensa>"}'
 ```
 
 **Notas de segurança e operacional**
@@ -257,6 +257,6 @@ HTTP/1.1 500
 
 Se quiser, eu aplico mudanças automáticas (opcionais):
 - adicionar um `MOCK_BLOB` branch em `api/descarte.ts` (apenas em dev) com fallback para URL local;
-- ajustar `BACK_README.md` para incluir comandos exatos de `env` para PowerShell e Bash;
-- gerar exemplos JSON de request/response adicionais para cada endpoint do `BACK_README.md`.
+- ajustar `docs/BACKEND.md` para incluir comandos exatos de `env` para PowerShell e Bash;
+- gerar exemplos JSON de request/response adicionais para cada endpoint do `docs/BACKEND.md`.
 

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Card, CardContent } from '../ui/card';
 import { Button } from '../ui/button';
-import { TrendingUp, TrendingDown, Gift, DollarSign, Calendar, Loader2 } from 'lucide-react';
+import { TrendingUp, TrendingDown, Gift, Calendar, Loader2 } from 'lucide-react';
 import { Badge } from '../ui/badge';
 import { useUser } from '../../contexts/UserContext';
 import { getTransacoes } from '../../services/dataService';
@@ -28,7 +28,7 @@ import { getTransacoes } from '../../services/dataService';
  * Exibe resumo do saldo do usuário e o extrato de transações (ganhos e resgates).
  * Carrega transações via `getTransacoes()` ao montar o componente e calcula totais.
  */
-export function Wallet() {
+export function Wallet({ onNavigate }: { onNavigate?: (screen: string) => void }) {
   const { user } = useUser();
   const [transactions, setTransactions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,7 +54,7 @@ export function Wallet() {
       {/* Renderiza header com gradiente (verde escuro → verde claro) exibindo:
           - Texto "Saldo disponível"
           - Número grande do saldo em pontos
-          - 2 botões secundários: "Resgatar" e "Transferir" */}
+          - Botão "Trocar por recompensas" (abre a aba Prêmios) */}
       <div className="bg-gradient-to-br from-primary to-secondary text-primary-foreground p-6 pb-12 rounded-b-3xl">
         <h2 className="mb-6 text-2xl font-bold">Carteira</h2>
         <div className="text-center mb-6">
@@ -64,10 +64,7 @@ export function Wallet() {
             <span className="text-3xl">🌿</span>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Button variant="secondary" className="h-12 bg-white/20 hover:bg-white/30 border-0"><Gift className="w-4 h-4 mr-2"/> Resgatar</Button>
-          <Button variant="secondary" className="h-12 bg-white/20 hover:bg-white/30 border-0"><DollarSign className="w-4 h-4 mr-2"/> Transferir</Button>
-        </div>
+        <Button variant="secondary" className="w-full h-12 bg-white/20 hover:bg-white/30 border-0" onClick={() => onNavigate?.('rewards')}><Gift className="w-4 h-4 mr-2"/> Trocar por recompensas</Button>
       </div>
 
       {/* ========== SEÇÃO: RESUMO FINANCEIRO ========== */}

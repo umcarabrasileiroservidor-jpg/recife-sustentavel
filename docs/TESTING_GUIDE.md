@@ -5,7 +5,7 @@ Agora que o banco Neon está verificado e as variáveis de ambiente foram config
 ## 1️⃣ Testar Banco de Dados Localmente
 
 ```powershell
-node test-db-connection.js
+node scripts/test-db-connection.js
 ```
 
 Deve retornar: "✅ Conexão bem-sucedida!"

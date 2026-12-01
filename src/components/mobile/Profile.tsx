@@ -3,12 +3,11 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Card, CardContent } from '../ui/card';
 import { Button } from '../ui/button';
 import { Avatar, AvatarFallback } from '../ui/avatar';
-import { User, Bell, Shield, HelpCircle, Settings, LogOut, ChevronRight, Loader2, ArrowLeft, Mail, Phone, CreditCard } from 'lucide-react';
+import { User, Shield, HelpCircle, LogOut, ChevronRight, Loader2, ArrowLeft, Wallet as WalletIcon, History as HistoryIcon, AlertTriangle } from 'lucide-react';
 import { Badge } from '../ui/badge';
 import { useUser } from '../../contexts/UserContext';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
-import { toast } from 'sonner';
 
 /**
  * ========================================
@@ -29,10 +28,11 @@ import { toast } from 'sonner';
 interface ProfileProps {
   userData: any;
   onLogout: () => void;
+  onNavigate?: (screen: string) => void;
 }
 
 // Sub-telas do Perfil
-type SubScreen = 'menu' | 'personal' | 'notifications' | 'privacy' | 'help';
+type SubScreen = 'menu' | 'personal' | 'privacy' | 'help';
 
 /**
  * COMPONENTE: Profile
@@ -40,7 +40,7 @@ type SubScreen = 'menu' | 'personal' | 'notifications' | 'privacy' | 'help';
  * Notificações, Privacidade). Usa `useUser()` para obter o usuário atual e
  * gerencia navegação interna via `subScreen`.
  */
-export function Profile({ onLogout }: ProfileProps) {
+export function Profile({ onLogout, onNavigate }: ProfileProps) {
   const { user, loading } = useUser();
   const [subScreen, setSubScreen] = useState<SubScreen>('menu');
 
@@ -72,25 +72,19 @@ export function Profile({ onLogout }: ProfileProps) {
    * Indica que alterações sensíveis precisam de suporte para serem atualizadas.
    */
 
-  const NotificationsScreen = () => (
-    <div className="p-6 text-center space-y-4">
-      <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
-        <Bell className="w-8 h-8 text-primary" />
-      </div>
-      <h3>Nenhuma notificação nova</h3>
-      <p className="text-muted-foreground text-sm">Você está em dia com todas as atualizações.</p>
+  const HelpScreen = () => (
+    <div className="p-6 space-y-4 text-sm">
+      <Card><CardContent className="p-4"><b>Como ganhar pontos:</b> no Scanner, leia o QR Code da lixeira, tire a foto do descarte e envie. Os pontos entram depois da auditoria.</CardContent></Card>
+      <Card><CardContent className="p-4"><b>Meta semanal:</b> faça descartes em 3 dias diferentes da semana (um por dia).</CardContent></Card>
+      <Card><CardContent className="p-4"><b>Recompensas:</b> troque seus pontos na aba Prêmios. O saldo é debitado na hora.</CardContent></Card>
     </div>
   );
 
-  /**
-   * COMPONENTE: NotificationsScreen
-   * Subtela simples que informa sobre notificações do usuário (placeholder).
-   */
-
   const PrivacyScreen = () => (
     <div className="p-6 space-y-4">
-      <Card><CardContent className="p-4 text-sm">Seus dados são protegidos com criptografia de ponta a ponta no banco de dados Neon (PostgreSQL).</CardContent></Card>
-      <Card><CardContent className="p-4 text-sm">Não compartilhamos suas informações com terceiros sem consentimento.</CardContent></Card>
+      <Card><CardContent className="p-4 text-sm">Sua senha nunca é guardada em texto: o sistema armazena apenas um hash (bcrypt).</CardContent></Card>
+      <Card><CardContent className="p-4 text-sm">O acesso é feito com token de sessão (JWT) e as fotos de descarte são usadas só para a auditoria dos pontos.</CardContent></Card>
+      <Card><CardContent className="p-4 text-sm">Este é um projeto acadêmico de demonstração, sem vínculo com a Prefeitura do Recife.</CardContent></Card>
     </div>
   );
 
@@ -124,9 +118,8 @@ export function Profile({ onLogout }: ProfileProps) {
             </Button>
             <h2 className="text-xl font-bold">
               {subScreen === 'personal' && 'Dados Pessoais'}
-              {subScreen === 'notifications' && 'Notificações'}
+              {subScreen === 'help' && 'Ajuda e suporte'}
               {subScreen === 'privacy' && 'Privacidade'}
-              {subScreen === 'help' && 'Ajuda'}
             </h2>
           </div>
         )}
@@ -135,7 +128,7 @@ export function Profile({ onLogout }: ProfileProps) {
       {/* Conteúdo Dinâmico */}
       {/* ========== SEÇÃO: CONTEÚDO PRINCIPAL (MENU OU SUB-TELAS) ========== */}
       {/* Se subScreen é 'menu': renderiza 2 cards de stats (descartes, pontos) + menu 4 itens.
-          Caso contrário: renderiza conteúdo da sub-tela (PersonalDataScreen, NotificationsScreen, etc) */}
+          Caso contrário: renderiza conteúdo da sub-tela (PersonalDataScreen, PrivacyScreen, HelpScreen) */}
       <div className="relative z-10 -mt-8">
         <AnimatePresence mode="wait">
           {subScreen === 'menu' ? (
@@ -152,10 +145,12 @@ export function Profile({ onLogout }: ProfileProps) {
 
               {/* MENU ITEMS - 4 abas: Dados Pessoais, Notificações, Privacidade, Ajuda */}
               <div className="space-y-3">
+                <MenuItem icon={WalletIcon} label="Minha carteira" onClick={() => onNavigate?.('wallet')} />
+                <MenuItem icon={HistoryIcon} label="Histórico de descartes" onClick={() => onNavigate?.('history')} />
+                <MenuItem icon={AlertTriangle} label="Penalidades" onClick={() => onNavigate?.('penalties')} />
                 <MenuItem icon={User} label="Dados pessoais" onClick={() => setSubScreen('personal')} />
-                <MenuItem icon={Bell} label="Notificações" onClick={() => setSubScreen('notifications')} />
                 <MenuItem icon={Shield} label="Privacidade" onClick={() => setSubScreen('privacy')} />
-                <MenuItem icon={HelpCircle} label="Ajuda e suporte" onClick={() => toast.info("Suporte: contato@recife.pe.gov.br")} />
+                <MenuItem icon={HelpCircle} label="Ajuda e suporte" onClick={() => setSubScreen('help')} />
               </div>
 
               {/* LOGOUT BUTTON - Sair da conta (vermelha, destrói sessão) */}
@@ -173,7 +168,7 @@ export function Profile({ onLogout }: ProfileProps) {
             >
               <Card className="min-h-[400px] shadow-lg border-none">
                 {subScreen === 'personal' && <PersonalDataScreen />}
-                {subScreen === 'notifications' && <NotificationsScreen />}
+                {subScreen === 'help' && <HelpScreen />}
                 {subScreen === 'privacy' && <PrivacyScreen />}
               </Card>
             </motion.div>

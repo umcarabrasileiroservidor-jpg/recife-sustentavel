@@ -1,6 +1,6 @@
 **Schema README (Neon/Postgres)**
 
-Este documento explica o arquivo `src/database/schema_neon.sql` linha a linha: tabelas, relacionamentos, constraints e exemplos de uso. Foi criado para dar à equipe uma visão rápida das estruturas de dados e como interagir com elas.
+Este documento explica o arquivo `database/schema.sql` linha a linha: tabelas, relacionamentos, constraints e exemplos de uso. Foi criado para dar à equipe uma visão rápida das estruturas de dados e como interagir com elas.
 
 **Visão geral**
 - Primárias com UUID (`gen_random_uuid()` via `pgcrypto`) para facilitar uso em ambientes serverless.
@@ -74,7 +74,7 @@ INSERT INTO transacoes (usuario_id, tipo, descricao, valor) VALUES ('...', 'resg
 ```
 
 **Observações operacionais**
-- Migrations: mantenha arquivo `schema_neon.sql` como referência, mas use ferramentas de migration (pg-migrate, Flyway, Liquibase) em produção.
+- Migrations: mantenha arquivo `database/schema.sql` como referência, mas use ferramentas de migration (pg-migrate, Flyway, Liquibase) em produção.
 - Backups e restores: Neon providencia snapshots, mas é recomendado testes de restore periódicos.
 - Segurança: nunca versionar `DATABASE_URL` nem credenciais; use secrets do provedor (Vercel/Neon).
 

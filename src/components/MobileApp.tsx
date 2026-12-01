@@ -60,11 +60,11 @@ export function MobileApp({ userData, onLogout }: MobileAppProps) {
     home: <Home userData={userData} onNavigate={handleNavigate} />,
     scanner: <Scanner onNavigate={handleNavigate} />,
     history: <History />,
-    wallet: <Wallet />,
+    wallet: <Wallet onNavigate={handleNavigate} />,
     rewards: <Rewards />,
     penalties: <Penalties />,
     map: <BinMap />,
-    profile: <Profile userData={userData} onLogout={onLogout} />,
+    profile: <Profile userData={userData} onLogout={onLogout} onNavigate={handleNavigate} />,
   };
 
   const navItems = [

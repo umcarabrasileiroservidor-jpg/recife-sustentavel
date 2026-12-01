@@ -84,9 +84,10 @@ export async function registrarDescarte(tipo: string, multiplier: number, imageB
   return { success: false, msg: 'Erro no envio' };
 }
 
-export const resgatarRecompensa = (c: number, t: string) => {
+export const resgatarRecompensa = (c: number, _t: string, recompensaId: string) => {
     const s = JSON.parse(localStorage.getItem('recife_sustentavel_session') || '{}');
-    return apiRequest('/api/recompensa', 'POST', { userId: s.user.id, cost: c, title: t })
+    // O servidor calcula o custo a partir do ID; `c` só atualiza o saldo exibido localmente
+    return apiRequest('/api/recompensa', 'POST', { recompensaId })
       .then(r => {
           if(r && s.user) {
              s.user.saldo_pontos -= c;

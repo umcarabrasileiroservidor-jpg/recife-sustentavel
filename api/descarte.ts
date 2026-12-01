@@ -50,7 +50,9 @@ export default async function handler(req: any, res: any) {
 
     // ========== SEÇÃO: Cálculo DE PONTOS ==========
     // Lógica de negócio simples: pontosEstimados = 20 * multiplicador_volume (default 1).
-    const pontosEstimados = Math.round(20 * (multiplicador_volume || 1));
+    // O multiplicador vem do cliente: limitado a 0.5–3 para evitar pontuações infladas.
+    const multiplicador = Math.min(Math.max(Number(multiplicador_volume) || 1, 0.5), 3);
+    const pontosEstimados = Math.round(20 * multiplicador);
 
     // ========== SEÇÃO: Persistência ==========
     // Insere registro na tabela `descartes` com status 'pendente' para auditoria humana/IA.

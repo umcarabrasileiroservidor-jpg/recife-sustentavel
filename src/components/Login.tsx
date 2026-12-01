@@ -195,7 +195,7 @@ export function Login({ onLogin }: LoginProps) {
                   <div className="space-y-2">
                     <div className="flex justify-between items-center">
                       <Label className="text-gray-600 font-medium">Senha</Label>
-                      <a href="#" className="text-xs text-[#2E8B57] hover:underline font-medium">Esqueceu?</a>
+                      
                     </div>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -260,7 +260,7 @@ export function Login({ onLogin }: LoginProps) {
         </Card>
         
         <p className="text-center text-xs text-gray-400 mt-8">
-          © 2025 Recife Sustentável • Conecta Recife
+          Projeto acadêmico • sem vínculo com a Prefeitura do Recife
         </p>
       </motion.div>
     </div>

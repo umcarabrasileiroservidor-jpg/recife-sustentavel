@@ -325,7 +325,7 @@ Se quiser, eu posso agora inserir pequenos snippets de assinatura de função (e
 
 ---
 
-Corrigindo os pontos levantados: com essas adições o `FRONT_README.md` agora conecta explicitamente o frontend ao `dataService.ts` e ao backend, explica o fluxo de login/JWT, separa claramente `Reports` do fluxo de upload de imagens e documenta como o frontend deve mapear erros HTTP para feedbacks (toasts).
+Corrigindo os pontos levantados: com essas adições o `docs/FRONTEND.md` agora conecta explicitamente o frontend ao `dataService.ts` e ao backend, explica o fluxo de login/JWT, separa claramente `Reports` do fluxo de upload de imagens e documenta como o frontend deve mapear erros HTTP para feedbacks (toasts).
 
 Se quiser, eu: (escolha)
 - adiciono exemplos JSON de request/response para cada linha da tabela De/Para;

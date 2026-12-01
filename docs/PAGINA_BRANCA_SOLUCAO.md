@@ -38,7 +38,6 @@ Se você acessou o site e vê uma página em branco, siga EXATAMENTE estes 3 pas
 | `DATABASE_URL` | ? | Production |
 | `JWT_SECRET` | ? | Production |
 | `BLOB_READ_WRITE_TOKEN` | ? | Production |
-| `GOOGLE_API_KEY` | ? | Production |
 
 ### Se FALTAM variáveis:
 

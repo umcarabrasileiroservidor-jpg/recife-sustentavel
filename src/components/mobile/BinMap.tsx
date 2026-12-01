@@ -79,7 +79,7 @@ export function BinMap() {
       {/* Metade Superior: Mapa */}
       <div className="h-[45%] relative w-full bg-gray-100 z-0">
         <MapContainer center={[userLocation.lat, userLocation.lng]} zoom={14} zoomControl={false} style={{ height: "100%", width: "100%" }}>
-          <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
+          <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' maxZoom={19} />
           <Marker position={[userLocation.lat, userLocation.lng]}><Popup>Você</Popup></Marker>
           {bins.map(bin => (
             <Marker key={bin.id} position={[Number(bin.lat), Number(bin.lng)]} eventHandlers={{ click: () => setSelectedBinId(bin.id) }} />

@@ -60,7 +60,7 @@ export function Rewards() {
   const handleRedeem = async () => {
     if (selectedReward) {
       setIsRedeeming(true);
-      const success = await resgatarRecompensa(selectedReward.value, selectedReward.title);
+      const success = await resgatarRecompensa(selectedReward.value, selectedReward.title, selectedReward.id);
       if (success) {
         toast.success("Resgate realizado! 🎉");
         await refreshUser(); // Puxa saldo novo do banco
@@ -80,9 +80,10 @@ export function Rewards() {
    */
   // Ícone dinâmico baseado no nome (hack visual simples)
   const getIcon = (title: string) => {
-      if (title.includes('Cinema')) return Film;
-      if (title.includes('Transporte') || title.includes('VEM')) return Bus;
-      if (title.includes('Shopping')) return ShoppingBag;
+      const t = title.toLowerCase();
+      if (t.includes('cinema')) return Film;
+      if (t.includes('transporte')) return Bus;
+      if (t.includes('shopping')) return ShoppingBag;
       return Ticket;
   };
 

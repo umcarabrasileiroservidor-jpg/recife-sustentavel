@@ -66,7 +66,7 @@ export function HomeMap() {
         zoomControl={false}
         style={{ height: "100%", width: "100%" }}
       >
-        <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
+        <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' maxZoom={19} />
         
         {bins.map(bin => (
           <Marker key={bin.id} position={[Number(bin.lat), Number(bin.lng)]}>

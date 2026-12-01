@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { Home } from './mobile/Home';
-import { Scanner } from './mobile/Scanner';
+// Scanner (leitor de QR Code, biblioteca grande) carregado só quando aberto
+const Scanner = lazy(() => import('./mobile/Scanner').then(m => ({ default: m.Scanner })));
 import { History } from './mobile/History';
 import { Wallet } from './mobile/Wallet';
 import { Rewards } from './mobile/Rewards';
@@ -78,7 +79,9 @@ export function MobileApp({ userData, onLogout }: MobileAppProps) {
     <div className="flex flex-col h-screen max-w-md mx-auto bg-background">
       {/* Content */}
       <div className="flex-1 overflow-y-auto pb-20">
-        {screens[currentScreen]}
+        <Suspense fallback={<div className="p-6 text-center text-sm text-gray-500">Carregando...</div>}>
+          {screens[currentScreen]}
+        </Suspense>
       </div>
 
       {/* Bottom Navigation */}

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { Login } from './components/Login';
-import { MobileApp } from './components/MobileApp';
-import { AdminPanel } from './components/AdminPanel';
+// App do cidadão e painel admin carregados sob demanda (arquivos separados no build)
+const MobileApp = lazy(() => import('./components/MobileApp').then(m => ({ default: m.MobileApp })));
+const AdminPanel = lazy(() => import('./components/AdminPanel').then(m => ({ default: m.AdminPanel })));
 import { Toaster } from './components/ui/sonner';
 import { UserProvider } from './contexts/UserContext';
 
@@ -58,8 +59,10 @@ export default function App() {
     <UserProvider>
       <div className="min-h-screen bg-background">
         {view === 'login' && <Login onLogin={handleLogin} />}
-        {view === 'mobile' && userData && <MobileApp userData={userData} onLogout={handleLogout} />}
-        {view === 'admin' && <AdminPanel onLogout={handleLogout} />}
+        <Suspense fallback={<div className="p-6 text-center text-sm text-gray-500">Carregando...</div>}>
+          {view === 'mobile' && userData && <MobileApp userData={userData} onLogout={handleLogout} />}
+          {view === 'admin' && <AdminPanel onLogout={handleLogout} />}
+        </Suspense>
         <Toaster />
       </div>
     </UserProvider>

@@ -1,10 +1,11 @@
-import { useState } from 'react';
-import { Dashboard } from './admin/Dashboard';
+import { useState, lazy, Suspense } from 'react';
+// Telas com gráficos carregadas sob demanda
+const Dashboard = lazy(() => import('./admin/Dashboard').then(m => ({ default: m.Dashboard })));
 import { BinsManagement } from './admin/BinsManagement';
 import { UsersManagement } from './admin/UsersManagement';
 import { RewardsManagement } from './admin/RewardsManagement';
 import { PenaltiesManagement } from './admin/PenaltiesManagement';
-import { Reports } from './admin/Reports';
+const Reports = lazy(() => import('./admin/Reports').then(m => ({ default: m.Reports })));
 import { Auditoria } from './admin/Auditoria'; // <--- IMPORTAÇÃO NOVA
 import { Button } from './ui/button';
 import { 
@@ -158,7 +159,7 @@ export function AdminPanel({ onLogout }: AdminPanelProps) {
 
         {/* Content */}
         <main className="flex-1 overflow-y-auto bg-slate-50/50">
-          {screens[currentScreen]}
+          <Suspense fallback={<div className="p-6 text-sm text-gray-500">Carregando...</div>}>{screens[currentScreen]}</Suspense>
         </main>
       </div>
     </div>

@@ -28,7 +28,7 @@ Se você acessou o site e vê uma página em branco, siga EXATAMENTE estes 3 pas
 
 **ISTO É O MAIS IMPORTANTE!** O site não funciona sem estas variáveis no Vercel.
 
-1. **Abra:** https://vercel.com/kerllons-projects-ae21a1bb/recife-sustentavel-app-main
+1. **Abra:** https://vercel.com/kerllons-projects-ae21a1bb/recife-sustentavel
 2. **Clique em:** `Settings` (à direita)
 3. **Clique em:** `Environment Variables` (no menu esquerdo)
 4. **Verifique se tem EXATAMENTE estas 4 variáveis:**

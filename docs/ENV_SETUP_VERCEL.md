@@ -16,7 +16,7 @@ BLOB_READ_WRITE_TOKEN=seu_token_blob_aqui   # Token Vercel Blob (opcional para d
 
 ### Passo 2: Abrir Dashboard do Vercel
 
-1. Acesse: https://vercel.com/kerllons-projects-ae21a1bb/recife-sustentavel-app-main
+1. Acesse: https://vercel.com/kerllons-projects-ae21a1bb/recife-sustentavel
 2. Clique em **Settings** (Configurações)
 3. No menu lateral, clique em **Environment Variables** (Variáveis de Ambiente)
 
@@ -77,5 +77,5 @@ Então acesse `http://localhost:3000` e tente cadastrar. Os logs aparecerão no 
 ## Após Configurar
 
 Seu aplicativo estará online em:
-- **URL:** https://recife-sustentavel-app-main-...vercel.app
+- **URL:** https://recife-sustentavel-zeta.vercel.app
 - **APIs:** `/api/auth/register`, `/api/auth/login`, `/api/descarte`, `/api/me`

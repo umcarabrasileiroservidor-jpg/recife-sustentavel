@@ -140,7 +140,7 @@ npx tsc --noEmit
 ### Verificar Logs do Vercel
 
 ```powershell
-vercel logs recife-sustentavel-app-main --since 10m
+vercel logs recife-sustentavel --since 10m
 ```
 
 Procure por:
@@ -181,9 +181,9 @@ Após isso, aguarde 2-3 minutos (Vercel processa builds) e acesse a URL novament
 
 Se mesmo assim não funcionar, crie um relatório com:
 
-1. **URL do site:** https://recife-sustentavel-app-main-...vercel.app
+1. **URL do site:** https://recife-sustentavel-zeta.vercel.app
 2. **Erro do console (F12):** _copie aqui_
-3. **Resultado de:** `vercel logs recife-sustentavel-app-main --since 10m`
+3. **Resultado de:** `vercel logs recife-sustentavel --since 10m`
 4. **Se funciona localmente:** sim / não
 
 Isso ajudará a identificar o problema!

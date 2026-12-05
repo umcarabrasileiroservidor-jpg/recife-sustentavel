@@ -81,7 +81,7 @@ vercel --prod
 ```
 
 **Verificar:**
-1. Acesse a URL do Vercel (ex: https://recife-sustentavel-app-main-...vercel.app)
+1. Acesse a URL do Vercel (ex: https://recife-sustentavel-zeta.vercel.app)
 2. Tente cadastrar novamente
 3. Verifique logs: `vercel logs <deployment-id>`
 

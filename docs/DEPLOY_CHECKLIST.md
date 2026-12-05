@@ -36,7 +36,7 @@ Este checklist resume tudo o que foi feito e o que você precisa fazer para ter 
 ## 📋 Próximas Ações (Obrigatórias)
 
 ### 1. Configurar Variáveis de Ambiente no Vercel
-**🔗 Link:** https://vercel.com/kerllons-projects-ae21a1bb/recife-sustentavel-app-main
+**🔗 Link:** https://vercel.com/kerllons-projects-ae21a1bb/recife-sustentavel
 
 Ir em **Settings → Environment Variables** e adicionar:
 
@@ -84,12 +84,12 @@ git commit -m "Deploy: Vercel Neon + JWT auth"
 git push origin main
 ```
 
-**Esperado:** URL será como https://recife-sustentavel-app-main-...vercel.app
+**Esperado:** URL: https://recife-sustentavel-zeta.vercel.app
 
 ### 4. Verificar Logs em Produção
 
 ```powershell
-vercel logs recife-sustentavel-app-main
+vercel logs recife-sustentavel
 ```
 
 **Se houver erro 500:**
